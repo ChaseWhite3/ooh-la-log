@@ -251,8 +251,17 @@ pub fn to_coq_data(
     out.push('\n');
     out.push_str("Section OlogData.\n");
 
-    // Collect all referenced values (for branch fields) to declare shared Variables.
-    // Map (coq_target_type, sanitised_value) → declared.
+    // Build a lookup: type_id → set of instance labels (e.g. "Pass", "Fail").
+    // Used to resolve leaf-field values to their Coq Variable names when possible.
+    let mut instances_by_type: HashMap<Id, HashSet<String>> = HashMap::new();
+    for inst in olog.instances() {
+        instances_by_type
+            .entry(inst.type_id)
+            .or_default()
+            .insert(inst.label.clone());
+    }
+
+    // Collect declared Variable names to avoid re-declaring shared references.
     let mut declared_refs: HashSet<String> = HashSet::new();
 
     let type_pascal = coq_type_name(&type_label);
@@ -271,32 +280,41 @@ pub fn to_coq_data(
                 _ => continue,
             };
 
-            if field.is_text {
-                // Leaf field: render value as a Coq comment placeholder.
-                let fn_name = fn_names.get(&field.aspect_id)
-                    .map(|s| s.as_str())
-                    .unwrap_or(&field.coq_fn_name);
-                out.push_str(&format!(
-                    "Axiom {}_{} : {} {} = (* \"{raw}\" *).\n",
-                    instance, field.field_name, fn_name, instance,
-                ));
-            } else {
-                // Branch field: raw is a doc ID reference.
+            let fn_name = fn_names.get(&field.aspect_id)
+                .map(|s| s.as_str())
+                .unwrap_or(&field.coq_fn_name);
+
+            // Resolve the right-hand side term:
+            //  1. Branch field  → the raw value is a doc-ID ref; declare a typed Variable.
+            //  2. Named instance → the value matches a known olog instance; use it directly.
+            //  3. Plain text    → declare a typed Variable (same as branch, but for leaf types
+            //                     without named constructors, e.g. ReleaseVersion "v2.3").
+            let coq_rhs = if !field.is_text {
+                // Branch: raw is an opaque doc ID.
                 let ref_var = format!("{}_{}", field.coq_target_type, coq_ident(raw));
                 if declared_refs.insert(ref_var.clone()) {
-                    out.push_str(&format!(
-                        "Variable {ref_var} : {}.\n",
-                        field.coq_target_type,
-                    ));
+                    out.push_str(&format!("Variable {ref_var} : {}.\n", field.coq_target_type));
                 }
-                let fn_name = fn_names.get(&field.aspect_id)
-                    .map(|s| s.as_str())
-                    .unwrap_or(&field.coq_fn_name);
-                out.push_str(&format!(
-                    "Axiom {}_{} : {} {} = {ref_var}.\n",
-                    instance, field.field_name, fn_name, instance,
-                ));
-            }
+                ref_var
+            } else if instances_by_type
+                .get(&field.target_type_id)
+                .map_or(false, |set| set.contains(raw))
+            {
+                // Named instance: the value is already a Coq Variable in the structure file.
+                raw.to_string()
+            } else {
+                // Plain text value: declare a typed Variable so the axiom compiles.
+                let ref_var = format!("{}_{}", field.coq_target_type, coq_ident(raw));
+                if declared_refs.insert(ref_var.clone()) {
+                    out.push_str(&format!("Variable {ref_var} : {}.\n", field.coq_target_type));
+                }
+                ref_var
+            };
+
+            out.push_str(&format!(
+                "Axiom {}_{} : {} {} = {coq_rhs}.\n",
+                instance, field.field_name, fn_name, instance,
+            ));
         }
     }
 

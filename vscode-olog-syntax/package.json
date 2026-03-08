@@ -1,0 +1,35 @@
+{
+  "name": "olog-syntax",
+  "displayName": "Olog Syntax",
+  "description": "Syntax highlighting support for .olog files.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "olog",
+        "aliases": [
+          "Olog",
+          "olog"
+        ],
+        "extensions": [
+          ".olog"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "olog",
+        "scopeName": "source.olog",
+        "path": "./syntaxes/olog.tmLanguage.json"
+      }
+    ]
+  }
+}

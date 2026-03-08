@@ -43,10 +43,9 @@ end
 coq "RequirementSatisfiedIn"
 Definition RequirementSatisfiedIn
   (r : Requirement) (rel : ReleaseVersion) : Prop :=
-  exists x : Layer2Validation,
-    references_requirement x = r /\
-    has_result x = Pass /\
-    has_release x = rel.
+  exists v : Layer2Validation,
+    Supports v r /\
+    has_release v = rel.
 end
 
 coq "SoundFor"

@@ -1,0 +1,124 @@
+{
+  "name": "Olog",
+  "scopeName": "source.olog",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#coq-block"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.olog",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "coq-block": {
+      "patterns": [
+        {
+          "name": "meta.block.coq.olog",
+          "begin": "^(\\s*)(coq)\\b",
+          "beginCaptures": {
+            "2": {
+              "name": "keyword.control.coq.olog"
+            }
+          },
+          "end": "^(\\s*)(end)\\b",
+          "endCaptures": {
+            "2": {
+              "name": "keyword.control.coq.olog"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#strings"
+            },
+            {
+              "name": "comment.block.coq.olog",
+              "begin": "\\(\\*",
+              "end": "\\*\\)"
+            },
+            {
+              "name": "keyword.control.coq.inner.olog",
+              "match": "\\b(Definition|Theorem|Lemma|Axiom|Variable|Parameter|Record|Inductive|Proof|Qed|Require|Import|From|Section|End|forall|exists|Prop|Set|Type|match|with|fun)\\b"
+            },
+            {
+              "name": "keyword.operator.coq.inner.olog",
+              "match": "(:=|->|=>|/\\\\|\\\\/|=)"
+            }
+          ]
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.declaration.olog",
+          "match": "\\b(type|instance|aspect|fact|coq|path_a|path_b|end)\\b"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.olog",
+          "match": "\\b(true|false)\\b"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.olog",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.olog"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.olog"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.olog",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.olog",
+          "match": "->"
+        },
+        {
+          "name": "keyword.operator.assignment.olog",
+          "match": ":"
+        }
+      ]
+    }
+  }
+}
